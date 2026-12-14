@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="description" content="NontonKoin adalah platform rewarded ads Indonesia: tonton iklan sampai selesai, kumpulkan koin, ajak teman, dan ajukan penarikan setelah mencapai ambang minimum." />
+  <link rel="icon" href="data:," />
+  <title>NontonKoin — Tonton Iklan, Kumpulkan Koin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f3f7f4; --surface:#ffffff; --surface-2:#eaf2ec; --ink:#10231c; --muted:#5d7167;
+      --line:#d8e4dc; --brand:#0a6b4f; --brand-strong:#073f31; --brand-soft:#dff2e8;
+      --gold:#f4b400; --gold-ink:#6b4a00; --gold-soft:#fff1bd; --danger:#b42318;
+      --shadow:0 24px 60px rgba(7,63,49,.16); --radius:24px;
+    }
+    @media (prefers-color-scheme: dark){
+      :root{
+        --bg:#07130f; --surface:#0d2018; --surface-2:#122a20; --ink:#edf7f1; --muted:#a9beb3;
+        --line:#244236; --brand:#35c48d; --brand-strong:#0a3d2e; --brand-soft:#12382a;
+        --gold:#ffc21c; --gold-ink:#ffe08a; --gold-soft:#3a2d08;
+        --shadow:0 24px 60px rgba(0,0,0,.38);
+      }
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0; background:var(--bg); color:var(--ink);
+      font-family:"Plus Jakarta Sans",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      line-height:1.6; padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    }
+    a{color:inherit}
+    button{font:inherit}
+    .wrap{width:min(1160px,calc(100% - 40px));margin-inline:auto}
+    .topbar{
+      position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+      backdrop-filter:blur(14px);border-bottom:1px solid var(--line);
+    }
+    .nav{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{display:flex;align-items:center;gap:11px;text-decoration:none;font-weight:800;letter-spacing:-.03em;font-size:1.18rem}
+    .coin-mark{
+      width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+      background:radial-gradient(circle at 35% 30%,#ffe58a,#f4b400 58%,#c98a00);color:#5c3d00;
+      box-shadow:inset 0 0 0 3px rgba(255,255,255,.45),0 8px 18px rgba(244,180,0,.28);font-weight:800;
+    }
+    .nav-links{display:flex;align-items:center;gap:6px}
+    .nav-links a{min-height:40px;display:inline-flex;align-items:center;padding:8px 12px;border-radius:999px;text-decoration:none;color:var(--muted);font-weight:600;font-size:.94rem}
+    .nav-links a:hover{background:var(--surface-2);color:var(--ink)}
+    .nav-cta{background:var(--brand)!important;color:#fff!important;padding-inline:18px!important}
+    @media (prefers-color-scheme:dark){.nav-cta{color:#04150e!important}}
+    .hero{
+      overflow:hidden;position:relative;color:#fff;
+      background:
+        radial-gradient(circle at 88% 12%,rgba(244,180,0,.28),transparent 28%),
+        radial-gradient(circle at 8% 92%,rgba(53,196,141,.24),transparent 34%),
+        linear-gradient(135deg,#052e23 0%,#07573f 58%,#0a6b4f 100%);
+    }
+    .hero::after{
+      content:"";position:absolute;inset:auto -120px -190px auto;width:430px;height:430px;border-radius:50%;
+      border:70px solid rgba(255,255,255,.045);pointer-events:none;
+    }
+    .hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.02fr .98fr;gap:56px;align-items:center;padding:76px 0 84px}
+    .eyebrow{
+      display:inline-flex;align-items:center;gap:9px;padding:7px 12px;border:1px solid rgba(255,255,255,.24);
+      border-radius:999px;background:rgba(255,255,255,.08);font-size:.86rem;font-weight:700;
+    }
+    .eyebrow i{width:8px;height:8px;border-radius:50%;background:#ffc21c;box-shadow:0 0 0 5px rgba(255,194,28,.16)}
+    h1{font-size:clamp(2.65rem,6vw,5.2rem);line-height:.98;letter-spacing:-.065em;margin:24px 0 22px;max-width:720px}
+    h1 .gold{color:#ffc21c}
+    .lead{font-size:clamp(1.05rem,2vw,1.25rem);color:rgba(255,255,255,.82);max-width:650px;margin:0}
+    .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+    .btn{
+      min-height:50px;display:inline-flex;align-items:center;justify-content:center;gap:9px;
+      padding:12px 20px;border-radius:999px;border:1px solid transparent;text-decoration:none;font-weight:800;cursor:pointer;
+      transition:transform .18s ease,background .18s ease,border-color .18s ease;
+    }
+    .btn:hover{transform:translateY(-2px)}
+    .btn-gold{background:#ffc21c;color:#3d2b00;box-shadow:0 14px 30px rgba(0,0,0,.22)}
+    .btn-ghost{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28);color:#fff}
+    .btn-brand{background:var(--brand);color:#fff}
+    @media (prefers-color-scheme:dark){.btn-brand{color:#04150e}}
+    .trust-row{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:30px;color:rgba(255,255,255,.78);font-size:.93rem;font-weight:600}
+    .trust-row span{display:inline-flex;align-items:center;gap:8px}
+    .check{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;background:rgba(53,196,141,.22);color:#7ee8bd;font-size:.78rem;font-weight:800}
+    .app-card{
+      background:rgba(255,255,255,.97);color:#10231c;border-radius:32px;padding:24px;box-shadow:0 34px 80px rgba(0,0,0,.32);
+      transform:rotate(1.2deg);
+    }
+    .app-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+    .app-label{font-size:.82rem;color:#5d7167;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+    .balance{font-size:2.35rem;line-height:1.05;font-weight:800;letter-spacing:-.05em;margin-top:4px}
+    .balance small{font-size:1rem;letter-spacing:0;color:#5d7167}
+    .sample{font-size:.76rem;font-weight:800;color:#6b4a00;background:#fff1bd;border-radius:999px;padding:5px 9px;white-space:nowrap}
+    .progress-meta{display:flex;justify-content:space-between;gap:12px;font-size:.88rem;color:#5d7167;margin:20px 0 8px}
+    .progress{height:12px;border-radius:999px;background:#e3eee7;overflow:hidden}
+    .progress span{display:block;height:100%;width:75%;border-radius:inherit;background:linear-gradient(90deg,#0a6b4f,#35c48d)}
+    .ad-list{display:grid;gap:10px;margin-top:20px}
+    .ad-row{display:flex;align-items:center;gap:13px;padding:13px;border:1px solid #dfe9e2;border-radius:18px;background:#fbfdfb}
+    .ad-thumb{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;flex:0 0 auto;color:#fff;font-weight:800}
+    .thumb-a{background:linear-gradient(135deg,#0a6b4f,#35c48d)} .thumb-b{background:linear-gradient(135deg,#7c4dff,#b388ff)} .thumb-c{background:linear-gradient(135deg,#e65100,#ffb300)}
+    .ad-row strong{display:block;line-height:1.25}.ad-row small{color:#5d7167}
+    .ad-reward{margin-left:auto;text-align:right;font-weight:800;color:#0a6b4f;white-space:nowrap}
+    .mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+    .mini{padding:14px;border-radius:18px;background:#eef7f1}.mini.gold{background:#fff7d6}
+    .mini strong{display:block;font-size:1.05rem}.mini span{font-size:.86rem;color:#5d7167}
+    section{padding:84px 0}
+    .section-head{max-width:760px;margin-bottom:38px}
+    .kicker{color:var(--brand);font-weight:800;font-size:.88rem;letter-spacing:.08em;text-transform:uppercase}
+    h2{font-size:clamp(2rem,4vw,3.35rem);line-height:1.08;letter-spacing:-.05em;margin:10px 0 14px}
+    .section-head p{color:var(--muted);font-size:1.08rem;margin:0}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:-42px;position:relative;z-index:2}
+    .stat{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 16px 38px rgba(7,63,49,.08)}
+    .stat strong{display:block;font-size:1.75rem;letter-spacing:-.04em}.stat span{color:var(--muted);font-size:.93rem}
+    .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+    .step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;min-height:230px}
+    .step-num{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand);font-weight:800;margin-bottom:44px}
+    .step h3,.feature h3{margin:0 0 8px;font-size:1.18rem;letter-spacing:-.02em}
+    .step p,.feature p{margin:0;color:var(--muted)}
+    .demo-shell{display:grid;grid-template-columns:.92fr 1.08fr;gap:44px;align-items:center;background:var(--brand-strong);color:#fff;border-radius:36px;padding:44px;overflow:hidden;position:relative}
+    .demo-shell::after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;right:-150px;top:-170px;background:rgba(255,194,28,.16)}
+    .demo-copy{position:relative;z-index:1}.demo-copy p{color:rgba(255,255,255,.78)}
+    .demo-note{display:inline-flex;margin-top:18px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.1);font-size:.88rem;font-weight:700}
+    .player{position:relative;z-index:1;background:#041b14;border:1px solid rgba(255,255,255,.16);border-radius:28px;padding:18px;box-shadow:0 28px 60px rgba(0,0,0,.28)}
+    .screen{aspect-ratio:16/9;border-radius:20px;overflow:hidden;position:relative;display:grid;place-items:center;background:radial-gradient(circle at 70% 20%,rgba(255,194,28,.5),transparent 30%),linear-gradient(135deg,#0a6b4f,#123f68)}
+    .screen-copy{text-align:center;padding:24px}.screen-copy strong{display:block;font-size:clamp(1.45rem,3vw,2.2rem);letter-spacing:-.04em}.screen-copy span{color:rgba(255,255,255,.78)}
+    .play-btn{width:68px;height:68px;border-radius:50%;border:0;background:#ffc21c;color:#3d2b00;font-size:1.35rem;font-weight:800;cursor:pointer;box-shadow:0 16px 34px rgba(0,0,0,.28);margin-bottom:18px}
+    .player-bar{height:10px;background:rgba(255,255,255,.16);border-radius:999px;overflow:hidden;margin-top:18px}
+    .player-bar span{display:block;width:0;height:100%;background:#ffc21c;border-radius:inherit;transition:width .12s linear}
+    .player-meta{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-top:14px;color:rgba(255,255,255,.78);font-size:.92rem}
+    .claim-btn{min-height:44px;border:0;border-radius:999px;padding:10px 17px;background:#35c48d;color:#04150e;font-weight:800;cursor:pointer}
+    .claim-btn:disabled{background:rgba(255,255,255,.16);color:rgba(255,255,255,.55);cursor:not-allowed}
+    .demo-status{min-height:28px;margin:12px 2px 0;color:#ffe08a;font-weight:700}
+    .bento{display:grid;grid-template-columns:1.25fr .75fr .75fr;gap:16px}
+    .feature{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:26px;min-height:210px}
+    .feature.large{grid-row:span 2;background:linear-gradient(150deg,var(--brand-soft),var(--surface));display:flex;flex-direction:column;justify-content:flex-end;min-height:436px}
+    .feature-icon{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold-ink);font-weight:800;font-size:1.25rem;margin-bottom:22px}
+    .feature.large .feature-icon{width:64px;height:64px;border-radius:20px;font-size:1.65rem}
+    .withdraw{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:stretch}
+    .panel{background:var(--surface);border:1px solid var(--line);border-radius:32px;padding:32px}
+    .methods{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0}
+    .method{padding:11px 15px;border-radius:999px;background:var(--surface-2);font-weight:800}
+    .threshold{font-size:clamp(2.2rem,5vw,4rem);font-weight:800;letter-spacing:-.06em;line-height:1}
+    .muted{color:var(--muted)}
+    .check-list{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:14px}
+    .check-list li{display:flex;gap:12px;align-items:flex-start}
+    .check-list .check{flex:0 0 auto;margin-top:2px;background:var(--brand-soft);color:var(--brand)}
+    .status-box{margin-top:24px;padding:18px;border-radius:20px;background:var(--gold-soft);color:var(--gold-ink)}
+    .status-box strong{display:block;margin-bottom:4px}
+    .faq{display:grid;gap:12px;max-width:900px}
+    details{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:0 22px}
+    summary{min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:18px;cursor:pointer;font-weight:800;list-style:none}
+    summary::-webkit-details-marker{display:none}
+    summary::after{content:"+";font-size:1.45rem;color:var(--brand);flex:0 0 auto}
+    details[open] summary::after{content:"–"}
+    details p{color:var(--muted);margin:0 0 22px;max-width:760px}
+    .legal{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .legal article{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:26px}
+    .legal h3{margin-top:0}.legal p,.legal li{color:var(--muted)}
+    .final-cta{text-align:center;background:linear-gradient(135deg,#052e23,#0a6b4f);color:#fff;border-radius:36px;padding:56px 28px}
+    .final-cta p{color:rgba(255,255,255,.8);max-width:680px;margin:0 auto 28px}
+    footer{border-top:1px solid var(--line);padding:34px 0 calc(34px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .footer-grid{display:flex;justify-content:space-between;gap:24px;align-items:flex-start}
+    .footer-links{display:flex;flex-wrap:wrap;gap:6px}
+    .footer-links a{min-height:40px;display:inline-flex;align-items:center;padding:8px 10px;color:var(--muted);text-decoration:none;font-weight:600}
+    @media (max-width:900px){
+      .hero-grid{grid-template-columns:1fr;gap:42px;padding:54px 0 68px}
+      .app-card{transform:none;max-width:620px}
+      .stats{grid-template-columns:repeat(2,1fr)}
+      .steps{grid-template-columns:repeat(2,1fr)}
+      .demo-shell{grid-template-columns:1fr;padding:30px}
+      .bento{grid-template-columns:1fr 1fr}.feature.large{grid-column:span 2;min-height:300px}
+      .withdraw,.legal{grid-template-columns:1fr}
+    }
+    @media (max-width:640px){
+      .wrap{width:calc(100% - 32px)}
+      .nav{min-height:62px}.nav-links a:not(.nav-cta){display:none}.nav-cta{min-height:42px}
+      h1{font-size:2.75rem}.hero-actions .btn{flex:1 1 100%}
+      .app-card{padding:19px;border-radius:26px}.balance{font-size:2rem}
+      .stats{margin-top:-30px;gap:10px}.stat{padding:17px}.stat strong{font-size:1.35rem}
+      section{padding:62px 0}.steps{grid-template-columns:1fr}.step{min-height:auto}.step-num{margin-bottom:24px}
+      .demo-shell{padding:22px;border-radius:28px}.player{padding:13px}.player-meta{align-items:flex-start;flex-direction:column}.claim-btn{width:100%}
+      .bento{grid-template-columns:1fr}.feature.large{grid-column:auto;min-height:280px}.feature{min-height:auto}
+      .panel{padding:24px;border-radius:26px}.footer-grid{flex-direction:column}
+      .mini-grid{grid-template-columns:1fr 1fr}.ad-reward{font-size:.9rem}
+    }
+    @media (prefers-reduced-motion:reduce){
+      html{scroll-behavior:auto}.btn{transition:none}.btn:hover{transform:none}.player-bar span{transition:none}
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="#atas" aria-label="NontonKoin — kembali ke atas"><span class="coin-mark">K</span>NontonKoin</a>
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a href="#cara-kerja">Cara kerja</a>
+        <a href="#fitur">Fitur</a>
+        <a href="#penarikan">Penarikan</a>
+        <a href="#faq">FAQ</a>
+        <a class="nav-cta" href="#simulasi">Coba simulasi</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="atas">
+    <div class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow"><i></i> Platform rewarded ads untuk pengguna Indonesia</span>
+          <h1>Tonton iklan. Kumpulkan <span class="gold">koin</span>. Tarik saldomu.</h1>
+          <p class="lead">NontonKoin memberi penghargaan atas perhatianmu: selesaikan iklan yang tersedia, kumpulkan koin dari aktivitas harian dan referral, lalu ajukan penarikan setelah mencapai ambang minimum.</p>
+          <div class="hero-actions">
+            <a class="btn btn-gold" href="#cara-kerja">Lihat cara kerjanya</a>
+            <a class="btn btn-ghost" href="#simulasi">Coba simulasi tontonan</a>
+          </div>
+          <div class="trust-row" aria-label="Prinsip platform">
+            <span><span class="check">✓</span> Validasi penyelesaian</span>
+            <span><span class="check">✓</span> Kuota harian</span>
+            <span><span class="check">✓</span> Penarikan ditinjau</span>
+          </div>
+        </div>
+
+        <div class="app-card" aria-label="Contoh tampilan aplikasi NontonKoin">
+          <div class="app-head">
+            <div>
+              <div class="app-label">Saldo koin</div>
+              <div class="balance">3.750 <small>koin</small></div>
+            </div>
+            <span class="sample">Contoh tampilan</span>
+          </div>
+          <div class="progress-meta"><span>Menuju penarikan pertama</span><strong>75%</strong></div>
+          <div class="progress" aria-hidden="true"><span></span></div>
+          <div class="ad-list">
+            <div class="ad-row">
+              <div class="ad-thumb thumb-a">▶</div>
+              <div><strong>Iklan video pilihan</strong><small>30 detik · kuota tersedia</small></div>
+              <div class="ad-reward">+koin</div>
+            </div>
+            <div class="ad-row">
+              <div class="ad-thumb thumb-b">▶</div>
+              <div><strong>Penawaran aplikasi</strong><small>Selesaikan sesuai ketentuan</small></div>
+              <div class="ad-reward">+koin</div>
+            </div>
+            <div class="ad-row">
+              <div class="ad-thumb thumb-c">▶</div>
+              <div><strong>Iklan singkat</strong><small>10 detik · tonton sampai habis</small></div>
+              <div class="ad-reward">+koin</div>
+            </div>
+          </div>
+          <div class="mini-grid">
+            <div class="mini"><strong>+20 koin</strong><span>Check-in harian</span></div>
+            <div class="mini gold"><strong>+100 koin</strong><span>Teman bergabung</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="stats" aria-label="Ringkasan NontonKoin">
+        <div class="stat"><strong>10–30 detik</strong><span>Durasi iklan contoh</span></div>
+        <div class="stat"><strong>+20 koin</strong><span>Bonus check-in harian</span></div>
+        <div class="stat"><strong>+100 koin</strong><span>Bonus referral</span></div>
+        <div class="stat"><strong>5.000 koin</strong><span>Ambang penarikan</span></div>
+      </div>
+    </div>
+
+    <section id="cara-kerja">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="kicker">Cara kerja</div>
+          <h2>Sederhana, transparan, dan terukur.</h2>
+          <p>Koin hanya diberikan untuk aktivitas yang benar-benar selesai dan lolos pemeriksaan. Tidak ada jalan pintas untuk memutar iklan tanpa menontonnya.</p>
+        </div>
+        <div class="steps">
+          <article class="step"><div class="step-num">1</div><h3>Pilih iklan</h3><p>Buka daftar penawaran yang tersedia untuk akun dan wilayahmu. Setiap penawaran menampilkan syarat penyelesaiannya.</p></article>
+          <article class="step"><div class="step-num">2</div><h3>Tonton sampai selesai</h3><p>Biarkan iklan berjalan hingga akhir. Timer dan status penyelesaian diperiksa sebelum klaim dibuka.</p></article>
+          <article class="step"><div class="step-num">3</div><h3>Klaim koin</h3><p>Setelah validasi berhasil, koin masuk ke saldo dan tercatat di riwayat aktivitas akunmu.</p></article>
+          <article class="step"><div class="step-num">4</div><h3>Ajukan penarikan</h3><p>Setelah mencapai 5.000 koin, pilih metode pembayaran dan ajukan penarikan untuk ditinjau.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="simulasi" style="padding-top:0">
+      <div class="wrap">
+        <div class="demo-shell">
+          <div class="demo-copy">
+            <div class="kicker" style="color:#ffc21c">Simulasi antarmuka</div>
+            <h2>Rasakan alurnya dalam 8 detik.</h2>
+            <p>Tekan tombol putar dan tunggu sampai bilah selesai. Tombol klaim hanya aktif setelah tontonan contoh benar-benar tuntas—persis prinsip yang dipakai untuk mencegah klaim palsu.</p>
+            <span class="demo-note">Simulasi ini tidak menghasilkan saldo asli</span>
+          </div>
+          <div class="player">
+            <div class="screen">
+              <div class="screen-copy">
+                <button class="play-btn" id="playButton" type="button" aria-label="Putar simulasi iklan">▶</button>
+                <strong id="screenTitle">Iklan contoh NontonKoin</strong>
+                <span id="screenText">Tekan putar untuk memulai</span>
+              </div>
+            </div>
+            <div class="player-bar" aria-hidden="true"><span id="playerProgress"></span></div>
+            <div class="player-meta">
+              <span id="timerText">0 / 8 detik</span>
+              <button class="claim-btn" id="claimButton" type="button" disabled>Klaim koin contoh</button>
+            </div>
+            <p class="demo-status" id="demoStatus" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="fitur" style="padding-top:0">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="kicker">Fitur anggota</div>
+          <h2>Lebih dari sekadar menonton.</h2>
+          <p>Saldo, bonus, referral, dan riwayat dirancang agar setiap koin mudah dilacak dari sumbernya sampai penarikan.</p>
+        </div>
+        <div class="bento">
+          <article class="feature large">
+            <div class="feature-icon">◉</div>
+            <h3>Saldo dan progres yang jelas</h3>
+            <p>Lihat jumlah koin, jarak menuju ambang penarikan, serta riwayat penambahan dan pengurangan saldo dalam satu tempat.</p>
+          </article>
+          <article class="feature"><div class="feature-icon">✓</div><h3>Check-in harian</h3><p>Dapatkan bonus +20 koin saat check-in tersedia untuk akunmu.</p></article>
+          <article class="feature"><div class="feature-icon">↗</div><h3>Referral teman</h3><p>Bagikan kode pribadimu dan terima +100 koin untuk teman yang bergabung sesuai ketentuan.</p></article>
+          <article class="feature"><div class="feature-icon">◷</div><h3>Kuota yang wajar</h3><p>Batas harian menjaga ketersediaan penawaran dan mengurangi penyalahgunaan.</p></article>
+          <article class="feature"><div class="feature-icon">≋</div><h3>Riwayat aktivitas</h3><p>Setiap klaim, bonus, dan penarikan tercatat agar mudah diperiksa kembali.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="penarikan" style="padding-top:0">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="kicker">Penarikan</div>
+          <h2>Dari koin menjadi saldo.</h2>
+          <p>Penarikan diajukan dari akun anggota setelah ambang minimum tercapai. Koin yang diajukan ditahan selama peninjauan dan kembali ke saldo bila pengajuan dibatalkan.</p>
+        </div>
+        <div class="withdraw">
+          <article class="panel">
+            <div class="app-label">Ambang minimum</div>
+            <div class="threshold">5.000 koin</div>
+            <p class="muted">Setara dengan target penarikan sekitar <strong>Rp50.000</strong>, mengikuti ketentuan yang berlaku saat pengajuan dibuat.</p>
+            <div class="methods" aria-label="Metode penarikan yang direncanakan">
+              <span class="method">DANA</span><span class="method">OVO</span><span class="method">GoPay</span><span class="method">Transfer bank</span>
+            </div>
+            <p class="muted">Pastikan nama dan nomor tujuan sesuai. Kesalahan data tujuan dapat membuat penarikan tertunda atau ditolak.</p>
+          </article>
+          <article class="panel">
+            <h3 style="margin-top:0;font-size:1.35rem">Keamanan dan anti-fraud</h3>
+            <ul class="check-list">
+              <li><span class="check">✓</span><span><strong>Validasi penyelesaian</strong> sebelum koin dapat diklaim.</span></li>
+              <li><span class="check">✓</span><span><strong>Kuota harian</strong> untuk membatasi aktivitas tidak wajar.</span></li>
+              <li><span class="check">✓</span><span><strong>Pemeriksaan VPN/proxy</strong> dan pola akun yang mencurigakan.</span></li>
+              <li><span class="check">✓</span><span><strong>Peninjauan manual</strong> untuk pengajuan penarikan.</span></li>
+            </ul>
+            <div class="status-box">
+              <strong>Status peluncuran</strong>
+              NontonKoin sedang disiapkan untuk terhubung dengan jaringan rewarded ads. Ketersediaan iklan dan nilai koin mengikuti penawaran yang benar-benar aktif.
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" style="padding-top:0">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="kicker">Pertanyaan umum</div>
+          <h2>Yang perlu kamu tahu.</h2>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>Apakah menonton iklan di NontonKoin gratis?</summary>
+            <p>Ya. Anggota tidak membayar untuk menonton iklan atau mengumpulkan koin. Jangan pernah mengirim uang kepada pihak yang mengaku dapat mempercepat saldo atau penarikan.</p>
+          </details>
+          <details>
+            <summary>Kenapa koin belum masuk setelah iklan selesai?</summary>
+            <p>Penyelesaian harus lolos validasi terlebih dahulu. Iklan yang ditutup sebelum selesai, koneksi yang terputus, atau aktivitas yang terdeteksi tidak wajar dapat membuat klaim tidak diterbitkan.</p>
+          </details>
+          <details>
+            <summary>Berapa minimum penarikannya?</summary>
+            <p>Minimum pengajuan adalah 5.000 koin. Nilai rupiah dan metode yang tersedia mengikuti ketentuan aktif saat pengajuan dibuat.</p>
+          </details>
+          <details>
+            <summary>Bagaimana bonus referral bekerja?</summary>
+            <p>Teman yang bergabung menggunakan kode referralmu dapat memberikan bonus +100 koin, selama akun dan aktivitasnya memenuhi ketentuan serta lolos pemeriksaan anti-fraud.</p>
+          </details>
+          <details>
+            <summary>Apakah penghasilan dijamin?</summary>
+            <p>Tidak. Jumlah iklan, nilai koin, dan ketersediaan penawaran bergantung pada jaringan iklan serta wilayah pengguna. NontonKoin tidak menjanjikan penghasilan tetap.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section style="padding-top:0">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="kicker">Ketentuan ringkas</div>
+          <h2>Aturan main yang adil.</h2>
+        </div>
+        <div class="legal">
+          <article>
+            <h3>Syarat penggunaan</h3>
+            <ul>
+              <li>Satu orang hanya boleh menggunakan akun sesuai ketentuan platform.</li>
+              <li>Bot, emulator, VPN/proxy untuk memalsukan lokasi, dan manipulasi timer dilarang.</li>
+              <li>Koin dari aktivitas tidak sah dapat dibatalkan dan akun dapat dibatasi.</li>
+              <li>Penarikan dapat ditinjau untuk memastikan kepemilikan akun dan data tujuan.</li>
+            </ul>
+          </article>
+          <article>
+            <h3>Privasi</h3>
+            <p>Data akun dan aktivitas digunakan untuk menjalankan layanan, memvalidasi penyelesaian iklan, mencegah fraud, serta memproses penarikan. Data pembayaran hanya digunakan untuk tujuan penarikan yang diajukan anggota.</p>
+            <p>NontonKoin tidak meminta kata sandi dompet digital atau kode OTP. Jangan bagikan kode tersebut kepada siapa pun.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section style="padding-top:0">
+      <div class="wrap">
+        <div class="final-cta">
+          <h2>Perhatianmu punya nilai.</h2>
+          <p>Tonton dengan wajar, kumpulkan koin dari aktivitas yang sah, dan pantau progresmu menuju penarikan pertama.</p>
+          <a class="btn btn-gold" href="#simulasi">Lihat simulasinya</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-grid">
+      <div>
+        <a class="brand" href="#atas"><span class="coin-mark">K</span>NontonKoin</a>
+        <p class="muted" style="margin:10px 0 0">Platform rewarded ads Indonesia.<br>© 2026 NontonKoin.</p>
+      </div>
+      <nav class="footer-links" aria-label="Tautan bawah">
+        <a href="#cara-kerja">Cara kerja</a>
+        <a href="#fitur">Fitur</a>
+        <a href="#penarikan">Penarikan</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var duration = 8000;
+      var startedAt = 0;
+      var elapsedBeforePause = 0;
+      var timer = null;
+      var playing = false;
+      var completed = false;
+      var claimed = false;
+
+      var playButton = document.getElementById('playButton');
+      var claimButton = document.getElementById('claimButton');
+      var progress = document.getElementById('playerProgress');
+      var timerText = document.getElementById('timerText');
+      var screenTitle = document.getElementById('screenTitle');
+      var screenText = document.getElementById('screenText');
+      var demoStatus = document.getElementById('demoStatus');
+
+      function render(elapsed) {
+        var capped = Math.min(elapsed, duration);
+        progress.style.width = (capped / duration * 100) + '%';
+        timerText.textContent = Math.floor(capped / 1000) + ' / 8 detik';
+      }
+
+      function finish() {
+        playing = false;
+        completed = true;
+        window.clearInterval(timer);
+        render(duration);
+        playButton.textContent = '↺';
+        playButton.setAttribute('aria-label', 'Ulangi simulasi iklan');
+        screenTitle.textContent = 'Tontonan selesai';
+        screenText.textContent = 'Validasi contoh berhasil';
+        claimButton.disabled = claimed;
+        demoStatus.textContent = claimed ? 'Koin contoh sudah diklaim.' : 'Klaim sekarang aktif.';
+      }
+
+      function tick() {
+        var elapsed = elapsedBeforePause + (Date.now() - startedAt);
+        render(elapsed);
+        if (elapsed >= duration) finish();
+      }
+
+      playButton.addEventListener('click', function () {
+        if (completed) {
+          completed = false;
+          claimed = false;
+          elapsedBeforePause = 0;
+          claimButton.disabled = true;
+          claimButton.textContent = 'Klaim koin contoh';
+          demoStatus.textContent = '';
+          render(0);
+        }
+
+        if (playing) {
+          elapsedBeforePause += Date.now() - startedAt;
+          playing = false;
+          window.clearInterval(timer);
+          playButton.textContent = '▶';
+          playButton.setAttribute('aria-label', 'Lanjutkan simulasi iklan');
+          screenText.textContent = 'Simulasi dijeda';
+          return;
+        }
+
+        playing = true;
+        startedAt = Date.now();
+        playButton.textContent = 'Ⅱ';
+        playButton.setAttribute('aria-label', 'Jeda simulasi iklan');
+        screenTitle.textContent = 'Iklan contoh sedang berjalan';
+        screenText.textContent = 'Tunggu sampai selesai untuk membuka klaim';
+        timer = window.setInterval(tick, 100);
+        tick();
+      });
+
+      claimButton.addEventListener('click', function () {
+        if (!completed || claimed) return;
+        claimed = true;
+        claimButton.disabled = true;
+        claimButton.textContent = 'Sudah diklaim';
+        demoStatus.textContent = '+25 koin contoh ditambahkan ke saldo simulasi.';
+      });
+
+      render(0);
+    })();
+  </script>
+</body>
+</html>
