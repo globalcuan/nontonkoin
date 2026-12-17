@@ -1,5 +1,12 @@
 /*
- * NontonKoin — Telegram Mini App (pratinjau)
+ * NontonKoin — Telegram Mini App
+ *
+ * Dua mode, dipilih config.apiBase:
+ * - apiBase terisi: saldo, riwayat, check-in, misi, referral, dan koin
+ *   iklan semuanya dari server (initData diverifikasi di sana, ymid
+ *   diterbitkan server, koin iklan hanya setelah postback Monetag valued).
+ *   localStorage tidak dipakai untuk saldo.
+ * - apiBase kosong: pratinjau lokal berlabel demo, seperti catatan di bawah.
  *
  * Batas yang disengaja, jangan dihapus diam-diam:
  * 1. Saldo hanya hidup di localStorage HP pengguna. Siapa pun bisa
@@ -23,6 +30,16 @@
   var withdrawMinimum = config.withdrawMinimum || 5000;
   var monetag = config.monetag || {};
   var adLive = Boolean(monetag.sdkSrc && monetag.zoneId);
+  var apiBase = String(config.apiBase || "").replace(/\/$/, "");
+  var backendMode = Boolean(apiBase);
+  var server = null;      // jawaban terakhir /api/me; null = belum/gagal dimuat
+  var serverError = "";
+  var adBusy = false;
+  if (backendMode) {
+    // Nilai awal ekonomi server; diganti angka resmi begitu /api/me menjawab.
+    rewards = { adView: 0, checkIn: 20, dailyMission: 50, referral: 500 };
+    withdrawMinimum = 50000;
+  }
 
   var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
   var inTelegram = Boolean(tg && tg.initData);
@@ -120,6 +137,74 @@
     render();
   }
 
+
+  /* ---------- Backend (mode saldo sungguhan) ---------- */
+  function api(path, method, body) {
+    return window.fetch(apiBase + path, {
+      method: method || "GET",
+      headers: { "content-type": "application/json", "x-init-data": tg ? tg.initData : "" },
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (data) {
+        if (!r.ok) throw new Error(data.error || ("server menjawab " + r.status));
+        return data;
+      });
+    });
+  }
+
+  var KIND_LABELS = { ad: "Iklan rewarded terkonfirmasi", checkin: "Check-in harian",
+    mission: "Bonus misi harian", referral: "Bonus referral", withdraw_hold: "Penarikan ditahan untuk review" };
+
+  function applyServer(data) {
+    server = data; serverError = "";
+    var eco = data.economy || {};
+    rewards.checkIn = eco.checkinCoins ?? rewards.checkIn;
+    rewards.dailyMission = eco.missionCoins ?? rewards.dailyMission;
+    rewards.referral = eco.referralCoins ?? rewards.referral;
+    missionAdTarget = eco.missionAdTarget ?? missionAdTarget;
+    withdrawMinimum = eco.withdrawMinCoins ?? withdrawMinimum;
+    dailyAdLimit = data.dailyAdLimit ?? dailyAdLimit;
+    state.balance = data.balance || 0;
+    state.daily = { date: data.date || todayWib(), checkIn: Boolean(data.checkInToday),
+      watches: data.adsToday || 0, missionClaimed: Boolean(data.missionToday) };
+    state.referrer = data.referredBy || null;
+    state.history = (data.history || []).map(function (h) {
+      return { label: KIND_LABELS[h.kind] || h.kind, amount: h.amount, at: h.created_at, status: "Server" };
+    });
+    render();
+  }
+
+  function refreshServer() {
+    if (!backendMode) return Promise.resolve();
+    if (!inTelegram) { serverError = "Buka NontonKoin lewat Telegram supaya server bisa memverifikasi akunmu."; render(); return Promise.resolve(); }
+    return api("/api/me").then(applyServer).catch(function (e) {
+      server = null; serverError = "Server belum menjawab (" + e.message + "). Saldo tidak ditampilkan daripada menebak.";
+      render();
+    });
+  }
+
+  function pollAdStatus(ymid, triesLeft) {
+    return api("/api/ad/status?ymid=" + encodeURIComponent(ymid)).then(function (st) {
+      if (st.status === "valued") {
+        return refreshServer().then(function () {
+          haptic("success");
+          toast("+" + formatNumber(st.coins) + " koin masuk. Monetag mengonfirmasi tayangannya berbayar.");
+        });
+      }
+      if (st.status === "non_valued") {
+        return refreshServer().then(function () {
+          toast("Iklan tampil, tapi Monetag tidak menghitungnya berbayar. Koin tidak ditambah.");
+        });
+      }
+      if (triesLeft > 0) return new Promise(function (res) { window.setTimeout(res, 2000); })
+        .then(function () { return pollAdStatus(ymid, triesLeft - 1); });
+      // Postback Monetag bisa telat; koinnya tetap masuk di server bila valued.
+      return refreshServer().then(function () {
+        toast("Iklan selesai, konfirmasi Monetag belum datang. Kalau tayangannya berbayar, koin masuk otomatis — cek lagi sebentar lagi.");
+      });
+    });
+  }
+
   /* ---------- Telegram ---------- */
   function haptic(type) {
     if (tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred) {
@@ -191,7 +276,7 @@
 
   function shareReferral() {
     var link = referralLink();
-    var text = "Aku lagi nyoba NontonKoin di Telegram: tonton iklan, kumpulkan koin. Masih versi pratinjau, jadi saldonya belum bisa ditarik.";
+    var text = backendMode ? "Aku pakai NontonKoin di Telegram: tonton iklan, kumpulkan koin. Saldonya tercatat di server, penarikannya belum dibuka." : "Aku lagi nyoba NontonKoin di Telegram: tonton iklan, kumpulkan koin. Masih versi pratinjau, jadi saldonya belum bisa ditarik.";
     var url = "https://t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent(text);
     if (tg && tg.openTelegramLink && inTelegram) tg.openTelegramLink(url);
     else window.open(url, "_blank", "noopener");
@@ -236,6 +321,7 @@
   function showRealAd() {
     var show = window["show_" + monetag.zoneId];
     if (typeof show !== "function") { toast("Iklan belum siap. Coba lagi sebentar lagi."); return; }
+    if (backendMode) { showServerAd(show); return; }
     var button = $("watchButton");
     button.disabled = true;
     button.textContent = "Memuat…";
@@ -260,6 +346,27 @@
       toast("Iklan tidak tersedia saat ini.");
       render();
     });
+  }
+
+
+  function showServerAd(show) {
+    if (adBusy || !server) return;
+    adBusy = true; render();
+    var ymid = null;
+    // ymid dari server: app tidak bisa mengarang tayangan, dan koin hanya
+    // lahir dari postback Monetag yang cocok dengan ymid ini.
+    api("/api/ad/start", "POST").then(function (d) {
+      ymid = d.ymid;
+      return show({ ymid: ymid, requestVar: "tombol_tonton" });
+    }).then(function () {
+      toast("Iklan selesai. Menunggu konfirmasi Monetag ke server…");
+      return pollAdStatus(ymid, 15);
+    }).catch(function (e) {
+      if (!ymid) { toast(e.message || "Server menolak memulai iklan."); return; }
+      // Iklan gagal tampil: lepas kuota di server, koin memang tidak ada.
+      return api("/api/ad/cancel", "POST", { ymid: ymid }).catch(function () {})
+        .then(refreshServer).then(function () { toast("Iklan tidak tersedia saat ini. Koin tidak ditambah, kuotamu utuh."); });
+    }).then(function () { adBusy = false; render(); });
   }
 
   var simTimer = null;
@@ -316,21 +423,23 @@
         reward: "+" + formatNumber(rewards.checkIn)
       },
       {
-        done: state.daily.watches >= missionAdTarget,
-        title: "Selesaikan " + missionAdTarget + " tontonan",
-        detail: state.daily.watches + " dari " + missionAdTarget + " selesai hari ini",
+        done: valuedToday() >= missionAdTarget,
+        title: "Selesaikan " + missionAdTarget + " iklan berbayar",
+        detail: valuedToday() + " dari " + missionAdTarget + " terkonfirmasi hari ini",
         reward: "Misi"
       },
       {
         done: state.daily.missionClaimed,
         title: "Klaim bonus misi",
-        detail: state.daily.missionClaimed ? "Sudah diklaim hari ini" : "Terbuka setelah check-in dan " + missionAdTarget + " tontonan",
+        detail: state.daily.missionClaimed ? "Sudah masuk hari ini" : (backendMode ? "Masuk otomatis setelah check-in dan " + missionAdTarget + " iklan berbayar" : "Terbuka setelah check-in dan " + missionAdTarget + " tontonan"),
         reward: "+" + formatNumber(rewards.dailyMission)
       },
       {
-        done: false,
+        done: backendMode && server && server.referrals.qualified > 0,
         title: "Ajak seorang teman",
-        detail: "Bonus referral menunggu backend, jadi belum dihitung",
+        detail: backendMode
+          ? (server ? server.referrals.count + " teman bergabung, " + server.referrals.qualified + " sudah memenuhi " + ((server.economy||{}).referralAdTarget || 10) + " iklan berbayar" : "Menunggu data server")
+          : "Bonus referral menunggu backend, jadi belum dihitung",
         reward: "+" + formatNumber(rewards.referral)
       }
     ];
@@ -361,7 +470,34 @@
     });
   }
 
+
+  function valuedToday() { return backendMode && server ? (server.adsValuedToday || 0) : state.daily.watches; }
+
+  function renderModeTexts() {
+    if (!backendMode) return;
+    var eco = (server && server.economy) || { referralAdTarget: 10, coinsPerRupiah: 10, userShare: 0.35 };
+    $("previewTitle").textContent = server ? "Saldo tercatat di server." : "Menghubungi server…";
+    $("previewText").textContent = serverError || (server
+      ? "Koin iklan hanya masuk setelah Monetag mengonfirmasi tayangannya berbayar. Penarikan belum dibuka."
+      : "Saldo dimuat dari server, bukan dari HP ini.");
+    $("balanceLabel").textContent = "Saldo koin";
+    $("adReward").textContent = Math.round((eco.userShare || 0.35) * 100) + "% nilai iklan";
+    $("referralSub").textContent = "Bonus +" + formatNumber(rewards.referral) + " koin untuk setiap teman yang menyelesaikan " + eco.referralAdTarget + " iklan berbayar. Bukan sekadar bergabung, supaya akun palsu tidak menghasilkan apa-apa.";
+    $("referralNoteTitle").textContent = "Tercatat di server";
+    $("referralNoteText").textContent = server
+      ? server.referrals.count + " teman bergabung lewat link kamu, " + server.referrals.qualified + " di antaranya sudah memenuhi syarat dan bonusnya sudah masuk saldo."
+      : "Siapa mengajak siapa dicatat server dari data Telegram yang terverifikasi.";
+    $("withdrawSub").textContent = "Minimum " + formatNumber(withdrawMinimum) + " koin (Rp" + formatNumber(withdrawMinimum / (eco.coinsPerRupiah || 10)) + "), ditinjau manual. Penarikan belum dibuka.";
+    $("withdrawLabel").textContent = "Saldo saat ini";
+    $("withdrawOf").textContent = "dari " + formatNumber(withdrawMinimum) + " koin";
+    $("withdrawNoteTitle").textContent = "Kenapa belum bisa diajukan?";
+    $("withdrawNoteText").textContent = "Saldo ini sudah tercatat di server, tetapi penarikan sengaja belum dibuka sampai pendapatan iklan sebenarnya terlihat dan metode pembayarannya siap. NontonKoin tidak pernah meminta kata sandi dompet digital atau kode OTP.";
+    $("historySub").textContent = "Setiap koin yang masuk tercatat di server, bukan di HP ini.";
+    $("resetButton").hidden = true;
+  }
+
   function render() {
+    renderModeTexts();
     var percent = Math.min(100, Math.round(state.balance / withdrawMinimum * 100));
     $("balanceValue").textContent = formatNumber(state.balance);
     $("withdrawBalance").textContent = formatNumber(state.balance);
@@ -369,11 +505,11 @@
     $("withdrawBar").style.width = percent + "%";
     $("progressPercent").textContent = percent + "%";
     $("progressText").textContent = state.balance >= withdrawMinimum
-      ? "Ambang demo tercapai, penarikan belum dibuka"
-      : "Kurang " + formatNumber(withdrawMinimum - state.balance) + " koin demo lagi";
+      ? (backendMode ? "Ambang tercapai, penarikan belum dibuka" : "Ambang demo tercapai, penarikan belum dibuka")
+      : "Kurang " + formatNumber(withdrawMinimum - state.balance) + (backendMode ? " koin lagi" : " koin demo lagi");
 
     var checkIn = $("checkInButton");
-    checkIn.disabled = state.daily.checkIn;
+    checkIn.disabled = state.daily.checkIn || (backendMode && !server);
     checkIn.textContent = state.daily.checkIn ? "Check-in selesai" : "Check-in +" + formatNumber(rewards.checkIn);
 
     var left = quotaLeft();
@@ -382,19 +518,20 @@
       : "Kuota tontonan hari ini habis. Kembali lagi besok setelah tengah malam WIB.";
     $("mainAdTitle").textContent = adLive ? "Iklan rewarded Monetag" : "Iklan belum tersedia";
     $("mainAdText").textContent = adLive
-      ? (monetagReady ? "Koin demo hanya masuk bila jaringan mengonfirmasi tayangannya berbayar" : "Memuat jaringan iklan…")
+      ? (monetagReady ? (backendMode ? "Koin masuk setelah Monetag mengonfirmasi tayangannya berbayar ke server" : "Koin demo hanya masuk bila jaringan mengonfirmasi tayangannya berbayar") : "Memuat jaringan iklan…")
       : "Koin hanya masuk dari iklan sungguhan yang dikonfirmasi berbayar.";
 
     var watch = $("watchButton");
-    watch.disabled = !left || !adLive || !monetagReady;
-    watch.textContent = left ? "Tonton" : "Habis";
+    watch.disabled = !left || !adLive || !monetagReady || adBusy || (backendMode && !server);
+    watch.textContent = adBusy ? "Memuat…" : (left ? "Tonton" : "Habis");
 
     var missionReady = state.daily.checkIn && state.daily.watches >= missionAdTarget && !state.daily.missionClaimed;
     var mission = $("missionButton");
-    mission.disabled = !missionReady;
+    mission.disabled = backendMode ? true : !missionReady;
     mission.textContent = state.daily.missionClaimed
-      ? "Bonus misi sudah diklaim"
-      : "Klaim bonus misi +" + formatNumber(rewards.dailyMission);
+      ? "Bonus misi sudah masuk hari ini"
+      : (backendMode ? "Bonus misi +" + formatNumber(rewards.dailyMission) + " masuk otomatis"
+                     : "Klaim bonus misi +" + formatNumber(rewards.dailyMission));
 
     renderTasks($("missionSummary"), taskRows().slice(0, 3));
     renderTasks($("taskList"), taskRows());
@@ -402,17 +539,19 @@
     $("referralLink").value = referralLink();
     if (state.referrer) {
       $("referrerHint").hidden = false;
-      $("referrerHint").textContent = "Kamu membuka app ini dari link teman. Kodenya tersimpan di HP ini dan akan dikirim ke server begitu backend hidup.";
+      $("referrerHint").textContent = backendMode
+        ? "Kamu bergabung lewat link teman, dan server sudah mencatatnya."
+        : "Kamu membuka app ini dari link teman. Kodenya tersimpan di HP ini dan akan dikirim ke server begitu backend hidup.";
     }
 
     var withdraw = $("withdrawButton");
     withdraw.disabled = true;
-    if (!config.backendLive) {
-      withdraw.textContent = "Penarikan belum dibuka";
-      $("withdrawHint").textContent = state.balance >= withdrawMinimum
+    withdraw.textContent = "Penarikan belum dibuka";
+    $("withdrawHint").textContent = backendMode
+      ? "Saldo ini nyata dan tercatat di server. Penarikan dibuka setelah CPM iklan sebenarnya terlihat dan metode pembayarannya siap — belum hari ini."
+      : (state.balance >= withdrawMinimum
         ? "Saldomu sudah melewati ambang, tetapi ini masih koin demo di HP. Belum ada yang bisa dibayarkan."
-        : "Butuh " + formatNumber(withdrawMinimum) + " koin, dan backend harus hidup dulu sebelum pengajuan apa pun diterima.";
-    }
+        : "Butuh " + formatNumber(withdrawMinimum) + " koin, dan backend harus hidup dulu sebelum pengajuan apa pun diterima.");
 
     var list = $("historyList");
     list.innerHTML = "";
@@ -433,9 +572,9 @@
       body.appendChild(when);
       var amount = document.createElement("span");
       amount.className = "history-amount";
-      amount.textContent = "+" + formatNumber(item.amount);
+      amount.textContent = (item.amount < 0 ? "−" : "+") + formatNumber(Math.abs(item.amount));
       var status = document.createElement("small");
-      status.textContent = item.status || "Demo";
+      status.textContent = item.status || (backendMode ? "Server" : "Demo");
       amount.appendChild(status);
       li.appendChild(body);
       li.appendChild(amount);
@@ -454,7 +593,7 @@
       $("userName").textContent = "Tamu";
       $("previewText").textContent = "Dibuka di luar Telegram, jadi kamu masuk sebagai tamu. Koin demo tetap tersimpan di browser ini saja dan belum bisa ditarik.";
     }
-    if (adLive) {
+    if (adLive && !backendMode) {
       $("previewText").textContent = "Iklan sudah tersambung, tetapi koin masih tersimpan di HP ini saja. Penarikan dibuka setelah saldo pindah ke server.";
     }
   }
@@ -469,6 +608,16 @@
 
   $("checkInButton").addEventListener("click", function () {
     if (state.daily.checkIn) return;
+    if (backendMode) {
+      if (!server) return;
+      api("/api/checkin", "POST").then(function (d) {
+        return refreshServer().then(function () {
+          if (d.granted) { haptic("success"); toast("Check-in berhasil. +" + formatNumber(rewards.checkIn) + " koin dari server."); }
+          else toast("Check-in hari ini sudah tercatat di server.");
+        });
+      }).catch(function (e) { toast("Check-in gagal: " + e.message); });
+      return;
+    }
     state.daily.checkIn = true;
     credit(rewards.checkIn, "Check-in harian");
     haptic("success");
@@ -520,6 +669,7 @@
     // Timer simulasi berhenti saat app tidak terlihat, sama seperti
     // validasi yang nanti dipakai iklan sungguhan.
     simLast = Date.now();
+    if (!document.hidden && backendMode) { refreshServer(); return; }
     if (!document.hidden && state.daily.date !== todayWib()) {
       state.daily = { date: todayWib(), checkIn: false, watches: 0, missionClaimed: false };
       saveState();
@@ -528,9 +678,10 @@
   });
 
   initTelegram();
-  loadState();
+  if (!backendMode) loadState();   // mode server tidak menyentuh saldo localStorage
   renderUser();
   loadMonetag();
   render();
   syncTelegramButtons();
+  refreshServer();
 })();

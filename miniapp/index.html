@@ -20,7 +20,7 @@
   </header>
 
   <div class="preview-banner" id="previewBanner" role="note">
-    <strong>Versi pratinjau.</strong>
+    <strong id="previewTitle">Versi pratinjau.</strong>
     <span id="previewText">Iklan video belum live dan koin masih tersimpan di HP ini saja, jadi belum bisa ditarik.</span>
   </div>
 
@@ -28,7 +28,7 @@
     <!-- ================= Beranda ================= -->
     <section class="page is-active" id="page-home" aria-label="Beranda">
       <div class="balance-card">
-        <div class="balance-label">Saldo koin demo</div>
+        <div class="balance-label" id="balanceLabel">Saldo koin demo</div>
         <div class="balance"><span id="balanceValue">0</span> <small>koin</small></div>
         <div class="progress-meta">
           <span id="progressText">Menuju 5.000 koin</span>
@@ -51,25 +51,16 @@
           <small id="mainAdText">8 detik · tonton sampai selesai untuk membuka klaim</small>
         </div>
         <div class="ad-side">
-          <span class="reward">+25 koin</span>
+          <span class="reward" id="adReward">+25 koin</span>
           <button class="btn btn-small btn-brand" id="watchButton" type="button">Tonton</button>
         </div>
-      </article>
-
-      <article class="ad-card is-locked">
-        <div class="ad-thumb thumb-b" aria-hidden="true">▷</div>
-        <div class="ad-body">
-          <strong>Iklan video rewarded</strong>
-          <small>Menunggu persetujuan jaringan iklan. Slot ini yang nanti membayar koin sungguhan.</small>
-        </div>
-        <span class="badge">Segera</span>
       </article>
 
       <article class="ad-card is-locked">
         <div class="ad-thumb thumb-c" aria-hidden="true">▷</div>
         <div class="ad-body">
           <strong>Penawaran aplikasi</strong>
-          <small>Selesaikan sesuai ketentuan penawaran. Belum tersambung.</small>
+          <small>Offerwall menunggu persetujuan Monlix. Belum tersambung, belum memberi koin.</small>
         </div>
         <span class="badge">Segera</span>
       </article>
@@ -97,7 +88,7 @@
     <!-- ================= Teman ================= -->
     <section class="page" id="page-referral" aria-label="Referral">
       <h2 class="section-title first">Ajak teman</h2>
-      <p class="section-sub">Rencana bonusnya +100 koin untuk setiap teman yang bergabung dan lolos pemeriksaan anti-fraud.</p>
+      <p class="section-sub" id="referralSub">Rencana bonusnya +100 koin untuk setiap teman yang bergabung dan lolos pemeriksaan anti-fraud.</p>
       <div class="card">
         <div class="field-label">Link referral kamu</div>
         <div class="copy-row">
@@ -108,18 +99,18 @@
         <p class="hint" id="referrerHint" hidden></p>
       </div>
       <div class="card note-card">
-        <strong>Belum tercatat otomatis</strong>
-        <p>Link-nya sudah benar dan kode pengajak ikut terbaca saat teman membuka app, tetapi pencatatan siapa mengajak siapa butuh server. Selama backend belum hidup, bonus referral belum bisa dibayarkan.</p>
+        <strong id="referralNoteTitle">Belum tercatat otomatis</strong>
+        <p id="referralNoteText">Link-nya sudah benar dan kode pengajak ikut terbaca saat teman membuka app, tetapi pencatatan siapa mengajak siapa butuh server. Selama backend belum hidup, bonus referral belum bisa dibayarkan.</p>
       </div>
     </section>
 
     <!-- ================= Penarikan ================= -->
     <section class="page" id="page-withdraw" aria-label="Penarikan">
       <h2 class="section-title first">Penarikan</h2>
-      <p class="section-sub">Minimum 5.000 koin, ditinjau manual. Koin yang diajukan ditahan selama peninjauan dan kembali ke saldo bila pengajuan dibatalkan.</p>
+      <p class="section-sub" id="withdrawSub">Minimum 5.000 koin, ditinjau manual. Koin yang diajukan ditahan selama peninjauan dan kembali ke saldo bila pengajuan dibatalkan.</p>
       <div class="card">
-        <div class="field-label">Saldo demo saat ini</div>
-        <div class="withdraw-balance"><span id="withdrawBalance">0</span> <small>dari 5.000 koin</small></div>
+        <div class="field-label" id="withdrawLabel">Saldo demo saat ini</div>
+        <div class="withdraw-balance"><span id="withdrawBalance">0</span> <small id="withdrawOf">dari 5.000 koin</small></div>
         <div class="progress" aria-hidden="true"><span id="withdrawBar"></span></div>
         <div class="field-label" style="margin-top:18px">Metode yang direncanakan</div>
         <div class="methods">
@@ -129,18 +120,18 @@
         <p class="hint" id="withdrawHint"></p>
       </div>
       <div class="card note-card">
-        <strong>Kenapa belum bisa diajukan?</strong>
-        <p>Saldo di versi ini hanya ada di HP kamu, jadi kami tidak punya catatan yang bisa dipercaya untuk dibayarkan. Penarikan dibuka setelah iklan sungguhan tersambung dan saldo pindah ke server. NontonKoin juga tidak pernah meminta kata sandi dompet digital atau kode OTP — jangan bagikan ke siapa pun.</p>
+        <strong id="withdrawNoteTitle">Kenapa belum bisa diajukan?</strong>
+        <p id="withdrawNoteText">Saldo di versi ini hanya ada di HP kamu, jadi kami tidak punya catatan yang bisa dipercaya untuk dibayarkan. Penarikan dibuka setelah iklan sungguhan tersambung dan saldo pindah ke server. NontonKoin juga tidak pernah meminta kata sandi dompet digital atau kode OTP — jangan bagikan ke siapa pun.</p>
       </div>
     </section>
 
     <!-- ================= Riwayat ================= -->
     <section class="page" id="page-history" aria-label="Riwayat">
       <h2 class="section-title first">Riwayat</h2>
-      <p class="section-sub">Setiap klaim dan bonus tercatat di sini, di HP ini.</p>
+      <p class="section-sub" id="historySub">Setiap klaim dan bonus tercatat di sini, di HP ini.</p>
       <div class="card" id="historyCard">
         <ul class="history-list" id="historyList"></ul>
-        <p class="empty" id="historyEmpty">Belum ada aktivitas. Mulai dari check-in atau tonton simulasi di Beranda.</p>
+        <p class="empty" id="historyEmpty">Belum ada aktivitas. Mulai dari check-in atau tonton iklan di Beranda.</p>
       </div>
       <button class="btn btn-plain btn-block" id="resetButton" type="button">Reset data demo di HP ini</button>
     </section>
@@ -175,7 +166,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="config.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="config.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

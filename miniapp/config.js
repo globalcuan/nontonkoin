@@ -46,7 +46,12 @@ window.NONTONKOIN_CONFIG = {
   simulationSeconds: 8,
   withdrawMinimum: 5000,
 
-  // Dibalik menjadi true hanya setelah backend hidup: verifikasi HMAC
-  // initData, buku besar koin di server, dan postback iklan.
-  backendLive: false
+  // URL backend Cloudflare Worker, contoh "https://nontonkoin-api.<akun>.workers.dev".
+  // INI satu-satunya saklar saldo sungguhan: terisi = saldo, riwayat,
+  // check-in, misi, referral, dan koin iklan semuanya dari server, label
+  // demo hilang, dan angka ekonomi (20/50/500, ambang 50.000, koin iklan
+  // 35% nilai tayangan) datang dari server. Kosong = pratinjau lokal
+  // berlabel demo; localStorage tidak pernah disebut saldo real.
+  // Jangan isi sebelum Worker + D1 + postback Monetag benar-benar hidup.
+  apiBase: ""
 };
