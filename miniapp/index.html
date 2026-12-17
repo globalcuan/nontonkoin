@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="color-scheme" content="light dark" />
+  <title>NontonKoin — Tonton Iklan, Kumpulkan Koin</title>
+  <link rel="icon" href="data:," />
+  <!-- Script resmi Telegram Mini App. Harus dimuat sebelum app.js. -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="appbar">
+    <div class="brand"><span class="coin-mark" aria-hidden="true">K</span><span>NontonKoin</span></div>
+    <div class="user-chip" id="userChip">
+      <img id="userPhoto" alt="" hidden />
+      <span id="userName">Tamu</span>
+    </div>
+  </header>
+
+  <div class="preview-banner" id="previewBanner" role="note">
+    <strong>Versi pratinjau.</strong>
+    <span id="previewText">Iklan video belum live dan koin masih tersimpan di HP ini saja, jadi belum bisa ditarik.</span>
+  </div>
+
+  <main>
+    <!-- ================= Beranda ================= -->
+    <section class="page is-active" id="page-home" aria-label="Beranda">
+      <div class="balance-card">
+        <div class="balance-label">Saldo koin demo</div>
+        <div class="balance"><span id="balanceValue">0</span> <small>koin</small></div>
+        <div class="progress-meta">
+          <span id="progressText">Menuju 5.000 koin</span>
+          <strong id="progressPercent">0%</strong>
+        </div>
+        <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+        <div class="balance-actions">
+          <button class="btn btn-gold" id="checkInButton" type="button">Check-in +20</button>
+          <button class="btn btn-ghost" type="button" data-goto="withdraw">Penarikan</button>
+        </div>
+      </div>
+
+      <h2 class="section-title">Tonton dan kumpulkan</h2>
+      <p class="section-sub" id="quotaText">Kuota hari ini masih penuh.</p>
+
+      <article class="ad-card">
+        <div class="ad-thumb thumb-a" aria-hidden="true">▶</div>
+        <div class="ad-body">
+          <strong id="mainAdTitle">Simulasi iklan</strong>
+          <small id="mainAdText">8 detik · tonton sampai selesai untuk membuka klaim</small>
+        </div>
+        <div class="ad-side">
+          <span class="reward">+25 koin</span>
+          <button class="btn btn-small btn-brand" id="watchButton" type="button">Tonton</button>
+        </div>
+      </article>
+
+      <article class="ad-card is-locked">
+        <div class="ad-thumb thumb-b" aria-hidden="true">▷</div>
+        <div class="ad-body">
+          <strong>Iklan video rewarded</strong>
+          <small>Menunggu persetujuan jaringan iklan. Slot ini yang nanti membayar koin sungguhan.</small>
+        </div>
+        <span class="badge">Segera</span>
+      </article>
+
+      <article class="ad-card is-locked">
+        <div class="ad-thumb thumb-c" aria-hidden="true">▷</div>
+        <div class="ad-body">
+          <strong>Penawaran aplikasi</strong>
+          <small>Selesaikan sesuai ketentuan penawaran. Belum tersambung.</small>
+        </div>
+        <span class="badge">Segera</span>
+      </article>
+
+      <h2 class="section-title">Misi hari ini</h2>
+      <div class="card">
+        <ul class="task-list" id="missionSummary"></ul>
+        <button class="btn btn-brand btn-block" id="missionButton" type="button" disabled>Klaim bonus misi +30</button>
+      </div>
+    </section>
+
+    <!-- ================= Tugas ================= -->
+    <section class="page" id="page-tasks" aria-label="Tugas harian">
+      <h2 class="section-title first">Tugas harian</h2>
+      <p class="section-sub">Direset setiap tengah malam WIB. Koin hanya diberikan untuk aktivitas yang benar-benar selesai.</p>
+      <div class="card">
+        <ul class="task-list" id="taskList"></ul>
+      </div>
+      <div class="card note-card">
+        <strong>Aturan main yang adil</strong>
+        <p>Satu orang satu akun. Bot, emulator, VPN untuk memalsukan lokasi, dan manipulasi timer dilarang. Koin dari aktivitas tidak sah dapat dibatalkan, dan penghasilan tidak pernah dijamin — jumlah iklan bergantung pada jaringan iklan dan wilayahmu.</p>
+      </div>
+    </section>
+
+    <!-- ================= Teman ================= -->
+    <section class="page" id="page-referral" aria-label="Referral">
+      <h2 class="section-title first">Ajak teman</h2>
+      <p class="section-sub">Rencana bonusnya +100 koin untuk setiap teman yang bergabung dan lolos pemeriksaan anti-fraud.</p>
+      <div class="card">
+        <div class="field-label">Link referral kamu</div>
+        <div class="copy-row">
+          <input id="referralLink" type="text" readonly aria-label="Link referral" />
+          <button class="btn btn-small btn-brand" id="copyReferralButton" type="button">Salin</button>
+        </div>
+        <button class="btn btn-gold btn-block" id="shareReferralButton" type="button">Bagikan ke teman</button>
+        <p class="hint" id="referrerHint" hidden></p>
+      </div>
+      <div class="card note-card">
+        <strong>Belum tercatat otomatis</strong>
+        <p>Link-nya sudah benar dan kode pengajak ikut terbaca saat teman membuka app, tetapi pencatatan siapa mengajak siapa butuh server. Selama backend belum hidup, bonus referral belum bisa dibayarkan.</p>
+      </div>
+    </section>
+
+    <!-- ================= Penarikan ================= -->
+    <section class="page" id="page-withdraw" aria-label="Penarikan">
+      <h2 class="section-title first">Penarikan</h2>
+      <p class="section-sub">Minimum 5.000 koin, ditinjau manual. Koin yang diajukan ditahan selama peninjauan dan kembali ke saldo bila pengajuan dibatalkan.</p>
+      <div class="card">
+        <div class="field-label">Saldo demo saat ini</div>
+        <div class="withdraw-balance"><span id="withdrawBalance">0</span> <small>dari 5.000 koin</small></div>
+        <div class="progress" aria-hidden="true"><span id="withdrawBar"></span></div>
+        <div class="field-label" style="margin-top:18px">Metode yang direncanakan</div>
+        <div class="methods">
+          <span>DANA</span><span>OVO</span><span>GoPay</span><span>Transfer bank</span>
+        </div>
+        <button class="btn btn-brand btn-block" id="withdrawButton" type="button" disabled>Penarikan belum dibuka</button>
+        <p class="hint" id="withdrawHint"></p>
+      </div>
+      <div class="card note-card">
+        <strong>Kenapa belum bisa diajukan?</strong>
+        <p>Saldo di versi ini hanya ada di HP kamu, jadi kami tidak punya catatan yang bisa dipercaya untuk dibayarkan. Penarikan dibuka setelah iklan sungguhan tersambung dan saldo pindah ke server. NontonKoin juga tidak pernah meminta kata sandi dompet digital atau kode OTP — jangan bagikan ke siapa pun.</p>
+      </div>
+    </section>
+
+    <!-- ================= Riwayat ================= -->
+    <section class="page" id="page-history" aria-label="Riwayat">
+      <h2 class="section-title first">Riwayat</h2>
+      <p class="section-sub">Setiap klaim dan bonus tercatat di sini, di HP ini.</p>
+      <div class="card" id="historyCard">
+        <ul class="history-list" id="historyList"></ul>
+        <p class="empty" id="historyEmpty">Belum ada aktivitas. Mulai dari check-in atau tonton simulasi di Beranda.</p>
+      </div>
+      <button class="btn btn-plain btn-block" id="resetButton" type="button">Reset data demo di HP ini</button>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Navigasi utama">
+    <button type="button" data-page="home" class="is-active"><span aria-hidden="true">⌂</span>Beranda</button>
+    <button type="button" data-page="tasks"><span aria-hidden="true">✓</span>Tugas</button>
+    <button type="button" data-page="referral"><span aria-hidden="true">↗</span>Teman</button>
+    <button type="button" data-page="withdraw"><span aria-hidden="true">◉</span>Tarik</button>
+    <button type="button" data-page="history"><span aria-hidden="true">≋</span>Riwayat</button>
+  </nav>
+
+  <!-- Pemutar simulasi -->
+  <div class="modal" id="adModal" hidden role="dialog" aria-modal="true" aria-labelledby="adModalTitle">
+    <div class="modal-card">
+      <div class="screen">
+        <div class="screen-copy">
+          <strong id="adModalTitle">Simulasi iklan NontonKoin</strong>
+          <span id="adModalText">Tunggu sampai selesai. Ini bukan iklan sungguhan dan tidak menghasilkan uang.</span>
+        </div>
+        <span class="screen-badge">Simulasi</span>
+      </div>
+      <div class="player-bar" aria-hidden="true"><span id="adProgress"></span></div>
+      <div class="player-meta">
+        <span id="adTimer">0 / 8 detik</span>
+        <button class="btn btn-small btn-plain" id="adCancelButton" type="button">Tutup</button>
+      </div>
+      <button class="btn btn-gold btn-block" id="adClaimButton" type="button" disabled>Klaim +25 koin demo</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

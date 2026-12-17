@@ -1,0 +1,52 @@
+/*
+ * Konfigurasi NontonKoin Mini App
+ * --------------------------------
+ * Isi file ini saja yang perlu diubah saat bot dan iklan sudah siap.
+ *
+ * PENTING — status saat ini: PRATINJAU.
+ * - Belum ada backend, jadi saldo koin hanya tersimpan di HP pengguna
+ *   (localStorage) dan bisa diubah siapa pun. Koin ini BELUM uang dan
+ *   BELUM bisa ditarik.
+ * - Zone Monetag 12492045 yang terpasang di situs adalah In-Page Push
+ *   untuk website. Format itu tidak punya callback "iklan selesai",
+ *   jadi tidak bisa dipakai memberi koin. Monetag punya produk terpisah
+ *   untuk Telegram Mini App (Rewarded Interstitial / Rewarded Popup)
+ *   dengan zone dan SDK sendiri — lihat README.md.
+ * - Angka koin di bawah mengikuti konsep situs (check-in 20, referral 100,
+ *   minimum tarik 5.000). Sebelum koin dibuat sungguhan, angka ini WAJIB
+ *   dihitung ulang dari CPM iklan yang sebenarnya, kalau tidak platform
+ *   membayar pengguna lebih besar daripada pendapatan iklannya.
+ */
+window.NONTONKOIN_CONFIG = {
+  // Username bot tanpa @. Ganti bila Julian memilih bot baru khusus NontonKoin.
+  botUsername: "Agentaitradebot",
+
+  // Short name Mini App dari @BotFather (/newapp), misalnya "nontonkoin".
+  // Kosong = link referral memakai t.me/<bot>?startapp=... yang hanya jalan
+  // bila app ini dijadikan Main Mini App bot tersebut.
+  appShortName: "",
+
+  // SDK iklan Monetag untuk Telegram Mini App.
+  // Ambil persis dari dashboard Monetag > Telegram Mini Apps > Get SDK.
+  // Selama kosong, tombol iklan menjalankan simulasi yang diberi label jelas.
+  monetag: {
+    sdkSrc: "",   // contoh: "https://contoh-domain-monetag.com/sdk.js"
+    zoneId: ""    // main zone ID Mini App, BUKAN 12492045 (zone website)
+  },
+
+  rewards: {
+    adView: 25,        // koin demo per tontonan selesai
+    checkIn: 20,       // bonus check-in harian
+    dailyMission: 30,  // check-in + 3 tontonan dalam sehari
+    referral: 100      // hanya ditampilkan; pencatatan butuh backend
+  },
+
+  dailyAdLimit: 10,
+  missionAdTarget: 3,
+  simulationSeconds: 8,
+  withdrawMinimum: 5000,
+
+  // Dibalik menjadi true hanya setelah backend hidup: verifikasi HMAC
+  // initData, buku besar koin di server, dan postback iklan.
+  backendLive: false
+};

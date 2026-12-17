@@ -1,0 +1,211 @@
+/* NontonKoin Mini App — warna mengikuti situs, permukaan mengikuti tema Telegram. */
+:root {
+  --bg: var(--tg-theme-secondary-bg-color, #f3f7f4);
+  --surface: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color, #ffffff));
+  --ink: var(--tg-theme-text-color, #10231c);
+  --muted: var(--tg-theme-hint-color, #5d7167);
+  --line: rgba(16, 35, 28, .12);
+  --brand: #0a6b4f;
+  --brand-soft: rgba(10, 107, 79, .12);
+  --gold: #ffc21c;
+  --gold-ink: #3d2b00;
+  --gold-soft: rgba(255, 194, 28, .18);
+  --radius: 20px;
+  --tabbar-height: 64px;
+}
+
+html[data-theme="dark"] {
+  --line: rgba(237, 247, 241, .14);
+  --brand: #35c48d;
+  --brand-soft: rgba(53, 196, 141, .16);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) {
+    --bg: var(--tg-theme-secondary-bg-color, #07130f);
+    --surface: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color, #0d2018));
+    --ink: var(--tg-theme-text-color, #edf7f1);
+    --muted: var(--tg-theme-hint-color, #a9beb3);
+    --line: rgba(237, 247, 241, .14);
+    --brand: #35c48d;
+    --brand-soft: rgba(53, 196, 141, .16);
+  }
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  line-height: 1.5;
+  padding-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom, 0px) + 16px);
+}
+
+button, input { font: inherit; }
+main { width: min(560px, 100%); margin: 0 auto; padding: 0 16px; }
+
+/* Kepala */
+.appbar {
+  width: min(560px, 100%); margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 10px;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.03em; font-size: 1.12rem; }
+.coin-mark {
+  width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: 0 0 auto;
+  background: radial-gradient(circle at 35% 30%, #ffe58a, #f4b400 58%, #c98a00); color: #5c3d00;
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.45);
+}
+.user-chip {
+  display: flex; align-items: center; gap: 8px; min-width: 0;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px 5px 6px;
+  font-size: .88rem; font-weight: 700;
+}
+.user-chip img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+.user-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 130px; }
+
+.preview-banner {
+  width: min(528px, calc(100% - 32px)); margin: 4px auto 14px;
+  background: var(--gold-soft); border: 1px solid rgba(244, 180, 0, .45);
+  border-radius: 16px; padding: 11px 14px; font-size: .87rem;
+}
+
+/* Halaman */
+.page { display: none; }
+.page.is-active { display: block; animation: fade .18s ease; }
+@keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .page.is-active { animation: none; } }
+
+.section-title { font-size: 1.18rem; letter-spacing: -.03em; margin: 26px 0 4px; }
+.section-title.first { margin-top: 8px; }
+.section-sub { color: var(--muted); font-size: .92rem; margin: 0 0 14px; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 12px; }
+.note-card strong { display: block; margin-bottom: 6px; }
+.note-card p { margin: 0; color: var(--muted); font-size: .93rem; }
+.hint { color: var(--muted); font-size: .88rem; margin: 12px 0 0; }
+.empty { color: var(--muted); margin: 0; font-size: .93rem; }
+.field-label { font-size: .78rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+
+/* Saldo */
+.balance-card {
+  color: #fff; border-radius: 26px; padding: 22px; overflow: hidden; position: relative;
+  background:
+    radial-gradient(circle at 90% 8%, rgba(255,194,28,.32), transparent 32%),
+    linear-gradient(135deg, #052e23 0%, #07573f 60%, #0a6b4f 100%);
+  box-shadow: 0 20px 44px rgba(7, 63, 49, .25);
+}
+.balance-label { font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.72); }
+.balance { font-size: 2.6rem; line-height: 1.05; font-weight: 800; letter-spacing: -.05em; margin-top: 4px; }
+.balance small { font-size: 1rem; letter-spacing: 0; color: rgba(255,255,255,.72); font-weight: 700; }
+.progress-meta { display: flex; justify-content: space-between; gap: 12px; font-size: .88rem; color: rgba(255,255,255,.8); margin: 18px 0 8px; }
+.progress { height: 11px; border-radius: 999px; background: rgba(255,255,255,.18); overflow: hidden; }
+.card .progress { background: var(--brand-soft); }
+.progress span { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #ffc21c, #ffe08a); transition: width .35s ease; }
+.card .progress span { background: linear-gradient(90deg, #0a6b4f, #35c48d); }
+.balance-actions { display: grid; grid-template-columns: 1.2fr .8fr; gap: 10px; margin-top: 18px; }
+
+/* Tombol */
+.btn {
+  min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 11px 18px; border-radius: 999px; border: 1px solid transparent;
+  font-weight: 800; cursor: pointer; background: transparent; color: inherit;
+}
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.btn-gold { background: var(--gold); color: var(--gold-ink); }
+.btn-brand { background: #0a6b4f; color: #fff; }
+html[data-theme="dark"] .btn-brand { background: #35c48d; color: #04150e; }
+.btn-ghost { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.3); color: #fff; }
+.btn-plain { border-color: var(--line); color: var(--muted); background: var(--surface); }
+.btn-small { min-height: 40px; padding: 8px 15px; font-size: .92rem; }
+.btn-block { width: 100%; margin-top: 14px; }
+
+/* Kartu iklan */
+.ad-card {
+  display: flex; align-items: center; gap: 13px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px; margin-bottom: 10px;
+}
+.ad-card.is-locked { opacity: .72; }
+.ad-thumb { width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center; flex: 0 0 auto; color: #fff; font-weight: 800; }
+.thumb-a { background: linear-gradient(135deg, #0a6b4f, #35c48d); }
+.thumb-b { background: linear-gradient(135deg, #7c4dff, #b388ff); }
+.thumb-c { background: linear-gradient(135deg, #e65100, #ffb300); }
+.ad-body { min-width: 0; flex: 1; }
+.ad-body strong { display: block; line-height: 1.3; }
+.ad-body small { color: var(--muted); font-size: .86rem; }
+.ad-side { display: grid; gap: 7px; justify-items: end; flex: 0 0 auto; }
+.reward { font-weight: 800; color: var(--brand); font-size: .9rem; white-space: nowrap; }
+.badge { flex: 0 0 auto; font-size: .76rem; font-weight: 800; padding: 5px 10px; border-radius: 999px; background: var(--gold-soft); color: inherit; }
+
+/* Tugas dan riwayat */
+.task-list, .history-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.task-list li, .history-list li { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.task-list li + li, .history-list li + li { border-top: 1px solid var(--line); }
+.tick {
+  width: 26px; height: 26px; border-radius: 50%; flex: 0 0 auto; display: grid; place-items: center;
+  border: 2px solid var(--line); color: transparent; font-size: .82rem; font-weight: 800;
+}
+.tick.done { background: #0a6b4f; border-color: #0a6b4f; color: #fff; }
+.task-body { flex: 1; min-width: 0; }
+.task-body strong { display: block; line-height: 1.3; font-size: .96rem; }
+.task-body small { color: var(--muted); font-size: .85rem; }
+.history-amount { font-weight: 800; color: var(--brand); white-space: nowrap; text-align: right; }
+.history-amount small { display: block; color: var(--muted); font-weight: 600; font-size: .74rem; }
+
+/* Referral dan penarikan */
+.copy-row { display: flex; gap: 8px; }
+.copy-row input {
+  flex: 1; min-width: 0; min-height: 46px; padding: 10px 13px;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--ink);
+  font-size: .88rem;
+}
+.withdraw-balance { font-size: 2rem; font-weight: 800; letter-spacing: -.045em; margin-bottom: 12px; }
+.withdraw-balance small { font-size: .95rem; color: var(--muted); letter-spacing: 0; }
+.methods { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+.methods span { padding: 9px 14px; border-radius: 999px; background: var(--brand-soft); font-weight: 800; font-size: .9rem; }
+
+/* Tab bawah */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  background: var(--surface); border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.tabbar button {
+  height: var(--tabbar-height); border: 0; background: transparent; color: var(--muted);
+  display: grid; place-content: center; gap: 2px; font-size: .74rem; font-weight: 700; cursor: pointer;
+}
+.tabbar button span { font-size: 1.22rem; line-height: 1; }
+.tabbar button.is-active { color: var(--brand); }
+
+/* Pemutar simulasi */
+.modal {
+  position: fixed; inset: 0; z-index: 50; display: grid; place-items: end center;
+  background: rgba(4, 18, 13, .62); padding: 14px;
+}
+.modal[hidden] { display: none; }
+.modal-card { width: min(520px, 100%); background: var(--surface); border-radius: 26px; padding: 16px; margin-bottom: env(safe-area-inset-bottom, 0px); }
+.screen {
+  aspect-ratio: 16 / 9; border-radius: 18px; position: relative; display: grid; place-items: center; color: #fff;
+  background: radial-gradient(circle at 72% 18%, rgba(255,194,28,.5), transparent 32%), linear-gradient(135deg, #0a6b4f, #123f68);
+}
+.screen-copy { text-align: center; padding: 22px; }
+.screen-copy strong { display: block; font-size: 1.3rem; letter-spacing: -.03em; margin-bottom: 6px; }
+.screen-copy span { color: rgba(255,255,255,.82); font-size: .9rem; }
+.screen-badge { position: absolute; top: 12px; left: 12px; background: rgba(0,0,0,.45); color: #fff; font-size: .74rem; font-weight: 800; padding: 5px 10px; border-radius: 999px; }
+.player-bar { height: 10px; background: var(--brand-soft); border-radius: 999px; overflow: hidden; margin-top: 16px; }
+.player-bar span { display: block; width: 0; height: 100%; background: var(--gold); border-radius: inherit; }
+.player-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; color: var(--muted); font-size: .9rem; font-weight: 700; }
+
+.toast {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom, 0px) + 18px); z-index: 60;
+  background: #10231c; color: #edf7f1; border-radius: 999px; padding: 11px 18px;
+  font-size: .9rem; font-weight: 700; max-width: calc(100% - 32px); text-align: center;
+  box-shadow: 0 14px 34px rgba(0,0,0,.28);
+}
+.toast[hidden] { display: none; }
