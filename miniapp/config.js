@@ -30,8 +30,8 @@ window.NONTONKOIN_CONFIG = {
   // Ambil persis dari dashboard Monetag > Telegram Mini Apps > Get SDK.
   // Selama kosong, tombol iklan menjalankan simulasi yang diberi label jelas.
   monetag: {
-    sdkSrc: "",   // contoh: "https://contoh-domain-monetag.com/sdk.js"
-    zoneId: ""    // main zone ID Mini App, BUKAN 12492045 (zone website)
+    sdkSrc: "//libtl.com/sdk.js",
+    zoneId: "12511967"    // main zone ID Mini App @Nontonkoinbot, BUKAN 12492045 (zone website)
   },
 
   rewards: {
