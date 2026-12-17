@@ -24,7 +24,7 @@
 
   var config = window.NONTONKOIN_CONFIG || {};
   var rewards = config.rewards || { adView: 25, checkIn: 20, dailyMission: 30, referral: 100 };
-  var dailyAdLimit = config.dailyAdLimit || 10;
+  var dailyAdLimit = config.dailyAdLimit ?? 0; // 0 = tanpa batas (Julian, 17 Des 2026)
   var missionAdTarget = config.missionAdTarget || 3;
   var simulationSeconds = config.simulationSeconds || 8;
   var withdrawMinimum = config.withdrawMinimum || 5000;
@@ -309,7 +309,7 @@
     document.head.appendChild(script);
   }
 
-  function quotaLeft() { return Math.max(0, dailyAdLimit - state.daily.watches); }
+  function quotaLeft() { return dailyAdLimit > 0 ? Math.max(0, dailyAdLimit - state.daily.watches) : Infinity; }
 
   function finishWatch(label) {
     state.daily.watches += 1;
@@ -513,9 +513,10 @@
     checkIn.textContent = state.daily.checkIn ? "Check-in selesai" : "Check-in +" + formatNumber(rewards.checkIn);
 
     var left = quotaLeft();
-    $("quotaText").textContent = left
-      ? "Kuota hari ini: " + state.daily.watches + " dari " + dailyAdLimit + " tontonan terpakai."
-      : "Kuota tontonan hari ini habis. Kembali lagi besok setelah tengah malam WIB.";
+    $("quotaText").textContent = dailyAdLimit > 0
+      ? (left ? "Kuota hari ini: " + state.daily.watches + " dari " + dailyAdLimit + " tontonan terpakai."
+              : "Kuota tontonan hari ini habis. Kembali lagi besok setelah tengah malam WIB.")
+      : "Tanpa batas harian. Hari ini " + state.daily.watches + " iklan berbayar ditonton.";
     $("mainAdTitle").textContent = adLive ? "Iklan rewarded Monetag" : "Iklan belum tersedia";
     $("mainAdText").textContent = adLive
       ? (monetagReady ? (backendMode ? "Koin masuk setelah Monetag mengonfirmasi tayangannya berbayar ke server" : "Koin demo hanya masuk bila jaringan mengonfirmasi tayangannya berbayar") : "Memuat jaringan iklan…")

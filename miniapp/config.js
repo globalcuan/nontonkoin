@@ -41,7 +41,7 @@ window.NONTONKOIN_CONFIG = {
     referral: 100      // hanya ditampilkan; pencatatan butuh backend
   },
 
-  dailyAdLimit: 10,
+  dailyAdLimit: 0, // 0 = tanpa batas harian
   missionAdTarget: 3,
   simulationSeconds: 8,
   withdrawMinimum: 5000,
