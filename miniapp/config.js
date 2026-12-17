@@ -19,12 +19,12 @@
  */
 window.NONTONKOIN_CONFIG = {
   // Username bot tanpa @. Ganti bila Julian memilih bot baru khusus NontonKoin.
-  botUsername: "Agentaitradebot",
+  botUsername: "Nontonkoinbot",
 
   // Short name Mini App dari @BotFather (/newapp), misalnya "nontonkoin".
   // Kosong = link referral memakai t.me/<bot>?startapp=... yang hanya jalan
   // bila app ini dijadikan Main Mini App bot tersebut.
-  appShortName: "",
+  appShortName: "nontonkoin",
 
   // SDK iklan Monetag untuk Telegram Mini App.
   // Ambil persis dari dashboard Monetag > Telegram Mini Apps > Get SDK.
