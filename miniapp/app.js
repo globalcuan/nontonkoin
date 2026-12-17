@@ -87,6 +87,18 @@
     if (state.daily.date !== todayWib()) {
       state.daily = { date: todayWib(), checkIn: false, watches: 0, missionClaimed: false };
     }
+    // Aturan Julian (17 Des 2026): kalau tidak ada iklannya, koin jangan
+    // masuk. Kredit simulasi lama dicabut, bukan dibiarkan di saldo.
+    var simToday = 0;
+    state.history = state.history.filter(function (entry) {
+      var isSim = entry && /simulasi/i.test(entry.label || "");
+      if (!isSim) return true;
+      state.balance = Math.max(0, state.balance - (entry.amount || 0));
+      state.totalEarned = Math.max(0, state.totalEarned - (entry.amount || 0));
+      if (entry.at && entry.at.slice(0, 10) >= state.daily.date) simToday += 1;
+      return false;
+    });
+    if (simToday) state.daily.watches = Math.max(0, state.daily.watches - simToday);
     // Kode pengajak hanya dicatat sekali, dan bukan bukti apa pun tanpa server.
     if (!state.referrer && /^ref_[A-Za-z0-9_-]{1,40}$/.test(startParam)) {
       var candidate = startParam.slice(4);
@@ -368,13 +380,13 @@
     $("quotaText").textContent = left
       ? "Kuota hari ini: " + state.daily.watches + " dari " + dailyAdLimit + " tontonan terpakai."
       : "Kuota tontonan hari ini habis. Kembali lagi besok setelah tengah malam WIB.";
-    $("mainAdTitle").textContent = adLive ? "Iklan rewarded Monetag" : "Simulasi iklan";
+    $("mainAdTitle").textContent = adLive ? "Iklan rewarded Monetag" : "Iklan belum tersedia";
     $("mainAdText").textContent = adLive
       ? (monetagReady ? "Koin demo hanya masuk bila jaringan mengonfirmasi tayangannya berbayar" : "Memuat jaringan iklan…")
-      : simulationSeconds + " detik · bukan iklan sungguhan, tidak menghasilkan uang";
+      : "Koin hanya masuk dari iklan sungguhan yang dikonfirmasi berbayar.";
 
     var watch = $("watchButton");
-    watch.disabled = !left || (adLive && !monetagReady);
+    watch.disabled = !left || !adLive || !monetagReady;
     watch.textContent = left ? "Tonton" : "Habis";
 
     var missionReady = state.daily.checkIn && state.daily.watches >= missionAdTarget && !state.daily.missionClaimed;
@@ -473,7 +485,7 @@
 
   $("watchButton").addEventListener("click", function () {
     if (!quotaLeft()) return;
-    if (adLive) showRealAd(); else showSimulation();
+    if (adLive) showRealAd(); else toast("Iklan belum tersedia, jadi koin tidak ditambah.");
   });
 
   $("adCancelButton").addEventListener("click", function () {
@@ -484,7 +496,7 @@
   $("adClaimButton").addEventListener("click", function () {
     if (!simDone) return;
     stopSimulation();
-    finishWatch("Simulasi iklan selesai");
+    toast("Simulasi tidak memberi koin. Koin hanya dari iklan sungguhan.");
   });
 
   $("copyReferralButton").addEventListener("click", function () { copyText(referralLink()); });
